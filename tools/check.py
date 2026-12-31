@@ -321,7 +321,9 @@ def main():
             print(f"FAIL {c['group']}/{c['id']}: {c['why']}", file=sys.stderr)
     print(json.dumps({k: v for k, v in out.items() if k != "checks"} | {"failed": [
         f"{c['group']}/{c['id']}" for c in out["checks"] if not c["ok"]]}, indent=1))
-    sys.exit(0 if not out["error"] and out["passed"] == out["total"] else 1)
+    if out["total"] == 0:
+        print("No checks matched --only/--size, so nothing was tested.", file=sys.stderr)
+    sys.exit(0 if not out["error"] and out["total"] and out["passed"] == out["total"] else 1)
 
 
 if __name__ == "__main__":
